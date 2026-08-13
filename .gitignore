@@ -36,6 +36,12 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local test fixtures — agent session logs, never published
+/test-data/
+
+# local tooling
+.kanban-engine.lock
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

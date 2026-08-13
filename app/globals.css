@@ -1,26 +1,117 @@
 @import "tailwindcss";
 
+/*
+ * Class-based dark mode. Tailwind v4 has no `darkMode: 'class'` config — the variant is
+ * redefined here. `:where()` keeps specificity at zero so it never fights utilities.
+ * Falls back to the system preference when no class is set.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Surfaces, back to front. */
+  --background: #fbfbfa;
+  --surface: #ffffff;
+  --surface-sunken: #f4f4f3;
+  --border: #e4e4e3;
+  --border-strong: #d0d0ce;
+
+  /* Text, by descending emphasis. */
+  --foreground: #18181b;
+  --muted: #52525b;
+  --faint: #8b8b94;
+
+  --accent: #4f46e5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --background: #0b0b0d;
+    --surface: #131316;
+    --surface-sunken: #1b1b1f;
+    --border: #26262b;
+    --border-strong: #35353c;
+
+    --foreground: #f4f4f5;
+    --muted: #a1a1aa;
+    --faint: #71717a;
+
+    --accent: #a5b4fc;
+  }
+}
+
+.dark {
+  --background: #0b0b0d;
+  --surface: #131316;
+  --surface-sunken: #1b1b1f;
+  --border: #26262b;
+  --border-strong: #35353c;
+
+  --foreground: #f4f4f5;
+  --muted: #a1a1aa;
+  --faint: #71717a;
+
+  --accent: #a5b4fc;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-border-subtle: var(--border);
+  --color-border-strong: var(--border-strong);
+
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /*
+   * Geist, via the token above. The create-next-app scaffold hardcoded
+   * `Arial, Helvetica, sans-serif` here, which silently overrode the font it had just
+   * configured two lines earlier.
+   */
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * Tabular figures everywhere numbers are compared down a column — rewards, token
+ * counts, durations. Without this, proportional digits make a dense table jitter.
+ */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * The judge's `formatted_report` and every traceback are pre-wrapped to a fixed column
+ * width. Reflowing them destroys the alignment, so these scroll horizontally inside
+ * their own container rather than wrapping.
+ */
+.preserve-wrap {
+  white-space: pre;
+  overflow-x: auto;
+  tab-size: 4;
+}
+
+/* Long single-line values (paths, IDs) that should wrap rather than overflow. */
+.break-path {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent) 25%, transparent);
+}
+
+/* Keep focus visible for keyboard users without ringing every mouse click. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
